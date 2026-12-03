@@ -8,6 +8,7 @@ import '../../widgets/notebook_cover.dart';
 import '../../services/notebook_storage.dart';
 import '../writing_studio/writing_screen.dart';
 import '../../models/notebook_page.dart';
+
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
 
@@ -405,41 +406,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
     subjectController.dispose();
   }
 
-  
-void duplicateNotebook(Notebook notebook) {
-  final copiedPages = notebook.pages.map((page) {
-    final data = page.toJson();
+  void duplicateNotebook(Notebook notebook) {
+    final copiedPages = notebook.pages.map((page) {
+      final data = page.toJson();
 
-    data['id'] = const Uuid().v4();
+      data['id'] = const Uuid().v4();
 
-    return NotebookPage.fromJson(data);
-  }).toList();
+      return NotebookPage.fromJson(data);
+    }).toList();
 
-  setState(() {
-    notebooks.add(
-      Notebook(
-        id: const Uuid().v4(),
-        title: '${notebook.title} (Copy)',
-        subject: notebook.subject,
-        coverColor: notebook.coverColor,
-        createdAt: DateTime.now(),
-        isFavorite: notebook.isFavorite,
-        pages: copiedPages,
-      ),
+    setState(() {
+      notebooks.add(
+        Notebook(
+          id: const Uuid().v4(),
+          title: '${notebook.title} (Copy)',
+          subject: notebook.subject,
+          coverColor: notebook.coverColor,
+          createdAt: DateTime.now(),
+          isFavorite: notebook.isFavorite,
+          pages: copiedPages,
+        ),
+      );
+    });
+
+    saveNotebooks();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Notebook duplicated successfully.')),
     );
-  });
-
-  saveNotebooks();
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text(
-        'Notebook duplicated successfully.',
-      ),
-    ),
-  );
-}
-
+  }
 
   Future<void> deleteNotebook(Notebook notebook) async {
     final confirmed = await showDialog<bool>(
@@ -572,38 +567,34 @@ void duplicateNotebook(Notebook notebook) {
     );
   }
 
-  
-Future<void> openNotebook(Notebook notebook) async {
-  setState(() {
-    notebook.lastOpened = DateTime.now();
-  });
+  Future<void> openNotebook(Notebook notebook) async {
+    setState(() {
+      notebook.lastOpened = DateTime.now();
+    });
 
-  await saveNotebooks();
+    await saveNotebooks();
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  await Navigator.push<void>(
-    context,
-    MaterialPageRoute(
-      builder: (context) {
-        return WritingScreen(
-          notebook: notebook,
-          onSave: () async {
-            await NotebookStorage.saveNotebooks(
-              notebooks,
-            );
-          },
-        );
-      },
-    ),
-  );
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return WritingScreen(
+            notebook: notebook,
+            onSave: () async {
+              await NotebookStorage.saveNotebooks(notebooks);
+            },
+          );
+        },
+      ),
+    );
 
-  if (!mounted) return;
+    if (!mounted) return;
 
-  setState(() {});
-  await saveNotebooks();
-}
-
+    setState(() {});
+    await saveNotebooks();
+  }
 
   Widget buildLibrary() {
     final visibleNotebooks = filteredNotebooks;
@@ -742,8 +733,7 @@ Future<void> openNotebook(Notebook notebook) async {
                         saveNotebooks();
                       },
                     );
-
--.            }, childCount: visibleNotebooks.length),
+                  }, childCount: visibleNotebooks.length),
                 ),
               ),
           ],
