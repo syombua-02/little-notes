@@ -1329,4 +1329,4 @@ class _WritingScreenState extends State<WritingScreen> {
       ),
     );
   }
-} .
+} 
