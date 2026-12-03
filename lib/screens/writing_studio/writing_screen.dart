@@ -22,8 +22,7 @@ class WritingScreen extends StatefulWidget {
   });
 
   @override
-  State<WritingScreen> createState() =>
-      _WritingScreenState();
+  State<WritingScreen> createState() => _WritingScreenState();
 }
 
 class _WritingScreenState extends State<WritingScreen> {
@@ -88,8 +87,7 @@ class _WritingScreenState extends State<WritingScreen> {
     const Color(0xFFD94C4C),
   ];
 
-  NotebookPage get currentPage =>
-      widget.notebook.pages[currentPageIndex];
+  NotebookPage get currentPage => widget.notebook.pages[currentPageIndex];
 
   bool get isDrawing => activePointer != null;
 
@@ -105,10 +103,7 @@ class _WritingScreenState extends State<WritingScreen> {
   double get actualScale => fitScale * zoomLevel;
 
   Offset get pageCenter {
-    return Offset(
-      viewportSize.width / 2,
-      viewportSize.height / 2,
-    );
+    return Offset(viewportSize.width / 2, viewportSize.height / 2);
   }
 
   // SAVING
@@ -175,8 +170,7 @@ class _WritingScreenState extends State<WritingScreen> {
     setState(() {
       redoHistory.add(copyStrokes());
 
-      currentPage.strokes =
-          undoHistory.removeLast();
+      currentPage.strokes = undoHistory.removeLast();
     });
 
     savePage();
@@ -188,8 +182,7 @@ class _WritingScreenState extends State<WritingScreen> {
     setState(() {
       undoHistory.add(copyStrokes());
 
-      currentPage.strokes =
-          redoHistory.removeLast();
+      currentPage.strokes = redoHistory.removeLast();
     });
 
     savePage();
@@ -197,23 +190,14 @@ class _WritingScreenState extends State<WritingScreen> {
 
   // ZOOM ENGINE
 
-  Offset constrainOffset(
-    Offset offset,
-    double zoom,
-  ) {
+  Offset constrainOffset(Offset offset, double zoom) {
     final width = pageWidth * fitScale * zoom;
 
     final height = pageHeight * fitScale * zoom;
 
-    final maxX = math.max(
-      0.0,
-      (width - viewportSize.width) / 2,
-    );
+    final maxX = math.max(0.0, (width - viewportSize.width) / 2);
 
-    final maxY = math.max(
-      0.0,
-      (height - viewportSize.height) / 2,
-    );
+    final maxY = math.max(0.0, (height - viewportSize.height) / 2);
 
     return Offset(
       offset.dx.clamp(-maxX, maxX).toDouble(),
@@ -224,8 +208,7 @@ class _WritingScreenState extends State<WritingScreen> {
   void changeZoom(double value) {
     if (isDrawing) return;
 
-    final newZoom =
-        value.clamp(1.0, 4.0).toDouble();
+    final newZoom = value.clamp(1.0, 4.0).toDouble();
 
     if (newZoom == 1.0) {
       resetZoom();
@@ -235,10 +218,7 @@ class _WritingScreenState extends State<WritingScreen> {
     final ratio = newZoom / zoomLevel;
 
     setState(() {
-      pageOffset = constrainOffset(
-        pageOffset * ratio,
-        newZoom,
-      );
+      pageOffset = constrainOffset(pageOffset * ratio, newZoom);
 
       zoomLevel = newZoom;
     });
@@ -268,24 +248,19 @@ class _WritingScreenState extends State<WritingScreen> {
 
     final points = touchPoints.values.toList();
 
-    initialPinchDistance =
-        (points[0] - points[1]).distance;
+    initialPinchDistance = (points[0] - points[1]).distance;
 
     initialZoom = zoomLevel;
 
-    final midpoint =
-        (points[0] + points[1]) / 2;
+    final midpoint = (points[0] + points[1]) / 2;
 
-    pinchAnchor =
-        (midpoint - pageCenter - pageOffset) /
-        zoomLevel;
+    pinchAnchor = (midpoint - pageCenter - pageOffset) / zoomLevel;
   }
 
   void handleTouchDown(PointerDownEvent event) {
     if (isDrawing) return;
 
-    touchPoints[event.pointer] =
-        event.localPosition;
+    touchPoints[event.pointer] = event.localPosition;
 
     initializePinch();
   }
@@ -297,11 +272,9 @@ class _WritingScreenState extends State<WritingScreen> {
       return;
     }
 
-    final previous =
-        touchPoints[event.pointer]!;
+    final previous = touchPoints[event.pointer]!;
 
-    touchPoints[event.pointer] =
-        event.localPosition;
+    touchPoints[event.pointer] = event.localPosition;
 
     // ONE FINGER PAN
 
@@ -310,9 +283,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
       setState(() {
         pageOffset = constrainOffset(
-          pageOffset +
-              event.localPosition -
-              previous,
+          pageOffset + event.localPosition - previous,
           zoomLevel,
         );
       });
@@ -320,21 +291,16 @@ class _WritingScreenState extends State<WritingScreen> {
 
     // TWO FINGER PINCH
 
-    if (touchPoints.length == 2 &&
-        initialPinchDistance > 0) {
+    if (touchPoints.length == 2 && initialPinchDistance > 0) {
       final points = touchPoints.values.toList();
 
-      final distance =
-          (points[0] - points[1]).distance;
+      final distance = (points[0] - points[1]).distance;
 
-      final midpoint =
-          (points[0] + points[1]) / 2;
+      final midpoint = (points[0] + points[1]) / 2;
 
-      final newZoom = (
-        initialZoom *
-        distance /
-        initialPinchDistance
-      ).clamp(1.0, 4.0).toDouble();
+      final newZoom = (initialZoom * distance / initialPinchDistance)
+          .clamp(1.0, 4.0)
+          .toDouble();
 
       setState(() {
         zoomLevel = newZoom;
@@ -342,9 +308,7 @@ class _WritingScreenState extends State<WritingScreen> {
         pageOffset = newZoom == 1.0
             ? Offset.zero
             : constrainOffset(
-                midpoint -
-                    pageCenter -
-                    pinchAnchor * newZoom,
+                midpoint - pageCenter - pinchAnchor * newZoom,
                 newZoom,
               );
       });
@@ -368,8 +332,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
     final isStylus =
         event.kind == PointerDeviceKind.stylus ||
-        event.kind ==
-            PointerDeviceKind.invertedStylus;
+        event.kind == PointerDeviceKind.invertedStylus;
 
     if (stylusOnly && !isStylus) return;
 
@@ -391,9 +354,7 @@ class _WritingScreenState extends State<WritingScreen> {
       currentStroke = InkStroke(
         points: [event.localPosition],
         color: selectedColor,
-        width: activeTool == InkTool.highlighter
-            ? penWidth * 5
-            : penWidth,
+        width: activeTool == InkTool.highlighter ? penWidth * 5 : penWidth,
         tool: activeTool!,
       );
 
@@ -408,9 +369,7 @@ class _WritingScreenState extends State<WritingScreen> {
       if (activeTool == InkTool.eraser) {
         eraseAt(event.localPosition);
       } else {
-        currentStroke?.points.add(
-          event.localPosition,
-        );
+        currentStroke?.points.add(event.localPosition);
       }
     });
   }
@@ -429,16 +388,10 @@ class _WritingScreenState extends State<WritingScreen> {
 
   // ERASER
 
-  double distanceToSegment(
-    Offset point,
-    Offset start,
-    Offset end,
-  ) {
+  double distanceToSegment(Offset point, Offset start, Offset end) {
     final segment = end - start;
 
-    final lengthSquared =
-        segment.dx * segment.dx +
-        segment.dy * segment.dy;
+    final lengthSquared = segment.dx * segment.dx + segment.dy * segment.dy;
 
     if (lengthSquared == 0) {
       return (point - start).distance;
@@ -446,11 +399,10 @@ class _WritingScreenState extends State<WritingScreen> {
 
     final projection =
         ((point.dx - start.dx) * segment.dx +
-         (point.dy - start.dy) * segment.dy) /
+            (point.dy - start.dy) * segment.dy) /
         lengthSquared;
 
-    final t =
-        projection.clamp(0.0, 1.0).toDouble();
+    final t = projection.clamp(0.0, 1.0).toDouble();
 
     final closest = start + segment * t;
 
@@ -462,19 +414,16 @@ class _WritingScreenState extends State<WritingScreen> {
       final radius = 12 + stroke.width / 2;
 
       if (stroke.points.length == 1) {
-        return (
-          stroke.points.first - position
-        ).distance <= radius;
+        return (stroke.points.first - position).distance <= radius;
       }
 
-      for (int i = 1;
-          i < stroke.points.length;
-          i++) {
+      for (int i = 1; i < stroke.points.length; i++) {
         if (distanceToSegment(
               position,
               stroke.points[i - 1],
               stroke.points[i],
-            ) <= radius) {
+            ) <=
+            radius) {
           return true;
         }
       }
@@ -490,14 +439,10 @@ class _WritingScreenState extends State<WritingScreen> {
 
     setState(() {
       widget.notebook.pages.add(
-        NotebookPage(
-          id: const Uuid().v4(),
-          paperType: currentPage.paperType,
-        ),
+        NotebookPage(id: const Uuid().v4(), paperType: currentPage.paperType),
       );
 
-      currentPageIndex =
-          widget.notebook.pages.length - 1;
+      currentPageIndex = widget.notebook.pages.length - 1;
 
       undoHistory.clear();
       redoHistory.clear();
@@ -576,20 +521,13 @@ class _WritingScreenState extends State<WritingScreen> {
 
   // TOOL BUTTONS
 
-  Widget toolButton(
-    InkTool tool,
-    IconData icon,
-    String tooltip,
-  ) {
-    final selected =
-        selectedTool == tool && !navigationMode;
+  Widget toolButton(InkTool tool, IconData icon, String tooltip) {
+    final selected = selectedTool == tool && !navigationMode;
 
     return Container(
       decoration: BoxDecoration(
         color: selected
-            ? AppColors.dustyRose.withValues(
-                alpha: 0.35,
-              )
+            ? AppColors.dustyRose.withValues(alpha: 0.35)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
       ),
@@ -605,9 +543,7 @@ class _WritingScreenState extends State<WritingScreen> {
               },
         icon: Icon(
           icon,
-          color: selected
-              ? AppColors.burgundy
-              : AppColors.chocolate,
+          color: selected ? AppColors.burgundy : AppColors.chocolate,
         ),
       ),
     );
@@ -636,9 +572,7 @@ class _WritingScreenState extends State<WritingScreen> {
           color: color,
           shape: BoxShape.circle,
           border: Border.all(
-            color: selected
-                ? AppColors.burgundy
-                : AppColors.border,
+            color: selected ? AppColors.burgundy : AppColors.border,
             width: selected ? 3 : 1,
           ),
         ),
@@ -646,10 +580,9 @@ class _WritingScreenState extends State<WritingScreen> {
             ? Icon(
                 Icons.check,
                 size: 16,
-                color:
-                    color.computeLuminance() < 0.35
-                        ? Colors.white
-                        : AppColors.chocolate,
+                color: color.computeLuminance() < 0.35
+                    ? Colors.white
+                    : AppColors.chocolate,
               )
             : null,
       ),
@@ -660,16 +593,12 @@ class _WritingScreenState extends State<WritingScreen> {
 
   Widget buildToolbar() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        12, 4, 12, 8,
-      ),
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.border,
-        ),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x1049352D),
@@ -684,20 +613,11 @@ class _WritingScreenState extends State<WritingScreen> {
             spacing: 5,
             runSpacing: 5,
             alignment: WrapAlignment.center,
-            crossAxisAlignment:
-                WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              toolButton(
-                InkTool.pen,
-                Icons.edit_outlined,
-                'Pen',
-              ),
+              toolButton(InkTool.pen, Icons.edit_outlined, 'Pen'),
 
-              toolButton(
-                InkTool.pencil,
-                Icons.create_outlined,
-                'Pencil',
-              ),
+              toolButton(InkTool.pencil, Icons.create_outlined, 'Pencil'),
 
               toolButton(
                 InkTool.highlighter,
@@ -705,11 +625,7 @@ class _WritingScreenState extends State<WritingScreen> {
                 'Highlighter',
               ),
 
-              toolButton(
-                InkTool.eraser,
-                Icons.auto_fix_normal,
-                'Eraser',
-              ),
+              toolButton(InkTool.eraser, Icons.auto_fix_normal, 'Eraser'),
 
               IconButton(
                 tooltip: 'Move and zoom page',
@@ -717,8 +633,7 @@ class _WritingScreenState extends State<WritingScreen> {
                     ? null
                     : () {
                         setState(() {
-                          navigationMode =
-                              !navigationMode;
+                          navigationMode = !navigationMode;
                         });
                       },
                 icon: Icon(
@@ -731,27 +646,19 @@ class _WritingScreenState extends State<WritingScreen> {
 
               IconButton(
                 tooltip: 'Undo',
-                onPressed:
-                    undoHistory.isEmpty || isDrawing
-                        ? null
-                        : undo,
+                onPressed: undoHistory.isEmpty || isDrawing ? null : undo,
                 icon: const Icon(Icons.undo),
               ),
 
               IconButton(
                 tooltip: 'Redo',
-                onPressed:
-                    redoHistory.isEmpty || isDrawing
-                        ? null
-                        : redo,
+                onPressed: redoHistory.isEmpty || isDrawing ? null : redo,
                 icon: const Icon(Icons.redo),
               ),
 
               PopupMenuButton<PaperType>(
                 tooltip: 'Paper template',
-                icon: const Icon(
-                  Icons.grid_on_outlined,
-                ),
+                icon: const Icon(Icons.grid_on_outlined),
                 onSelected: changePaper,
                 itemBuilder: (context) {
                   return PaperType.values.map((type) {
@@ -767,9 +674,7 @@ class _WritingScreenState extends State<WritingScreen> {
               ),
 
               IconButton(
-                tooltip: stylusOnly
-                    ? 'Allow finger drawing'
-                    : 'S Pen only',
+                tooltip: stylusOnly ? 'Allow finger drawing' : 'S Pen only',
                 onPressed: isDrawing
                     ? null
                     : () {
@@ -781,21 +686,15 @@ class _WritingScreenState extends State<WritingScreen> {
                         });
                       },
                 icon: Icon(
-                  stylusOnly
-                      ? Icons.draw
-                      : Icons.touch_app_outlined,
-                  color: stylusOnly
-                      ? AppColors.burgundy
-                      : AppColors.chocolate,
+                  stylusOnly ? Icons.draw : Icons.touch_app_outlined,
+                  color: stylusOnly ? AppColors.burgundy : AppColors.chocolate,
                 ),
               ),
 
               IconButton(
                 tooltip: 'Clear page',
                 onPressed: clearPage,
-                icon: const Icon(
-                  Icons.delete_sweep_outlined,
-                ),
+                icon: const Icon(Icons.delete_sweep_outlined),
               ),
             ],
           ),
@@ -806,9 +705,7 @@ class _WritingScreenState extends State<WritingScreen> {
             spacing: 10,
             runSpacing: 8,
             alignment: WrapAlignment.center,
-            children: inkColors
-                .map(colorButton)
-                .toList(),
+            children: inkColors.map(colorButton).toList(),
           ),
 
           Row(
@@ -851,20 +748,11 @@ class _WritingScreenState extends State<WritingScreen> {
       width: 92,
       padding: const EdgeInsets.all(8),
       decoration: const BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color: AppColors.border,
-          ),
-        ),
+        border: Border(right: BorderSide(color: AppColors.border)),
       ),
       child: Column(
         children: [
-          const Text(
-            'Pages',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const Text('Pages', style: TextStyle(fontWeight: FontWeight.w600)),
 
           const SizedBox(height: 12),
 
@@ -872,18 +760,14 @@ class _WritingScreenState extends State<WritingScreen> {
             child: ListView.builder(
               itemCount: widget.notebook.pages.length,
               itemBuilder: (context, index) {
-                final page =
-                    widget.notebook.pages[index];
+                final page = widget.notebook.pages[index];
 
-                final selected =
-                    currentPageIndex == index;
+                final selected = currentPageIndex == index;
 
                 return GestureDetector(
                   onTap: () => selectPage(index),
                   child: Container(
-                    margin: const EdgeInsets.only(
-                      bottom: 14,
-                    ),
+                    margin: const EdgeInsets.only(bottom: 14),
                     child: Column(
                       children: [
                         Container(
@@ -891,8 +775,7 @@ class _WritingScreenState extends State<WritingScreen> {
                           width: 64,
                           decoration: BoxDecoration(
                             color: AppColors.porcelain,
-                            borderRadius:
-                                BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: selected
                                   ? AppColors.burgundy
@@ -908,11 +791,9 @@ class _WritingScreenState extends State<WritingScreen> {
                                 height: pageHeight,
                                 child: CustomPaint(
                                   painter: PaperPainter(
-                                    paperType:
-                                        page.paperType,
+                                    paperType: page.paperType,
                                   ),
-                                  foregroundPainter:
-                                      InkPainter(
+                                  foregroundPainter: InkPainter(
                                     strokes: page.strokes,
                                   ),
                                 ),
@@ -957,10 +838,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
   Widget buildZoomControls() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Row(
         children: [
           IconButton(
@@ -970,9 +848,7 @@ class _WritingScreenState extends State<WritingScreen> {
                 : () {
                     changeZoom(zoomLevel - 0.25);
                   },
-            icon: const Icon(
-              Icons.remove_circle_outline,
-            ),
+            icon: const Icon(Icons.remove_circle_outline),
           ),
 
           Expanded(
@@ -981,9 +857,7 @@ class _WritingScreenState extends State<WritingScreen> {
               min: 1,
               max: 4,
               activeColor: AppColors.burgundy,
-              onChanged: isDrawing
-                  ? null
-                  : changeZoom,
+              onChanged: isDrawing ? null : changeZoom,
             ),
           ),
 
@@ -994,22 +868,12 @@ class _WritingScreenState extends State<WritingScreen> {
                 : () {
                     changeZoom(zoomLevel + 0.25);
                   },
-            icon: const Icon(
-              Icons.add_circle_outline,
-            ),
+            icon: const Icon(Icons.add_circle_outline),
           ),
 
-          SizedBox(
-            width: 48,
-            child: Text(
-              '${(zoomLevel * 100).round()}%',
-            ),
-          ),
+          SizedBox(width: 48, child: Text('${(zoomLevel * 100).round()}%')),
 
-          TextButton(
-            onPressed: resetZoom,
-            child: const Text('Fit'),
-          ),
+          TextButton(onPressed: resetZoom, child: const Text('Fit')),
         ],
       ),
     );
@@ -1020,10 +884,7 @@ class _WritingScreenState extends State<WritingScreen> {
   Widget buildCanvas() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        viewportSize = Size(
-          constraints.maxWidth,
-          constraints.maxHeight,
-        );
+        viewportSize = Size(constraints.maxWidth, constraints.maxHeight);
 
         final scale = actualScale;
 
@@ -1035,10 +896,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
         final scaledHeight = pageHeight * scale;
 
-        final visibleOffset = constrainOffset(
-          pageOffset,
-          zoomLevel,
-        );
+        final visibleOffset = constrainOffset(pageOffset, zoomLevel);
 
         return ClipRect(
           child: Container(
@@ -1054,9 +912,7 @@ class _WritingScreenState extends State<WritingScreen> {
               },
 
               onPointerMove: (event) {
-                if (touchPoints.containsKey(
-                  event.pointer,
-                )) {
+                if (touchPoints.containsKey(event.pointer)) {
                   handleTouchMove(event);
                 }
               },
@@ -1075,15 +931,13 @@ class _WritingScreenState extends State<WritingScreen> {
 
                 children: [
                   Positioned(
-                    left: (
-                      viewportSize.width -
-                      scaledWidth
-                    ) / 2 + visibleOffset.dx,
+                    left:
+                        (viewportSize.width - scaledWidth) / 2 +
+                        visibleOffset.dx,
 
-                    top: (
-                      viewportSize.height -
-                      scaledHeight
-                    ) / 2 + visibleOffset.dy,
+                    top:
+                        (viewportSize.height - scaledHeight) / 2 +
+                        visibleOffset.dy,
 
                     width: scaledWidth,
 
@@ -1101,52 +955,39 @@ class _WritingScreenState extends State<WritingScreen> {
 
                           child: ClipRect(
                             child: Listener(
-                              behavior:
-                                  HitTestBehavior.opaque,
+                              behavior: HitTestBehavior.opaque,
 
                               onPointerDown: (event) {
-                                if (!isNavigationPointer(
-                                      event,
-                                    ) &&
+                                if (!isNavigationPointer(event) &&
                                     !navigationMode) {
                                   startDrawing(event);
                                 }
                               },
 
                               onPointerMove: (event) {
-                                if (!isNavigationPointer(
-                                  event,
-                                )) {
+                                if (!isNavigationPointer(event)) {
                                   continueDrawing(event);
                                 }
                               },
 
                               onPointerUp: (event) {
-                                finishDrawing(
-                                  event.pointer,
-                                );
+                                finishDrawing(event.pointer);
                               },
 
                               onPointerCancel: (event) {
-                                finishDrawing(
-                                  event.pointer,
-                                );
+                                finishDrawing(event.pointer);
                               },
 
                               child: CustomPaint(
                                 painter: PaperPainter(
-                                  paperType:
-                                      currentPage.paperType,
+                                  paperType: currentPage.paperType,
                                 ),
 
-                                foregroundPainter:
-                                    InkPainter(
-                                  strokes:
-                                      currentPage.strokes,
+                                foregroundPainter: InkPainter(
+                                  strokes: currentPage.strokes,
                                 ),
 
-                                child:
-                                    const SizedBox.expand(),
+                                child: const SizedBox.expand(),
                               ),
                             ),
                           ),
@@ -1167,29 +1008,20 @@ class _WritingScreenState extends State<WritingScreen> {
 
   Widget buildStatusBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
           Text(
             'Page ${currentPageIndex + 1} '
             'of ${widget.notebook.pages.length}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.mutedText,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.mutedText),
           ),
 
           const Spacer(),
 
           Text(
             '${currentPage.paperType.name} paper',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.mutedText,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.mutedText),
           ),
 
           const SizedBox(width: 12),
@@ -1198,12 +1030,10 @@ class _WritingScreenState extends State<WritingScreen> {
             saveFailed
                 ? Icons.error_outline
                 : isSaving
-                    ? Icons.sync
-                    : Icons.check_circle_outline,
+                ? Icons.sync
+                : Icons.check_circle_outline,
             size: 16,
-            color: saveFailed
-                ? Colors.red
-                : const Color(0xFF53836A),
+            color: saveFailed ? Colors.red : const Color(0xFF53836A),
           ),
 
           const SizedBox(width: 5),
@@ -1212,11 +1042,9 @@ class _WritingScreenState extends State<WritingScreen> {
             saveFailed
                 ? 'Save failed'
                 : isSaving
-                    ? 'Saving...'
-                    : 'Saved',
-            style: const TextStyle(
-              fontSize: 12,
-            ),
+                ? 'Saving...'
+                : 'Saved',
+            style: const TextStyle(fontSize: 12),
           ),
         ],
       ),
@@ -1237,9 +1065,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
         actions: [
           IconButton(
-            tooltip: showToolbar
-                ? 'Expand writing area'
-                : 'Show toolbar',
+            tooltip: showToolbar ? 'Expand writing area' : 'Show toolbar',
 
             onPressed: isDrawing
                 ? null
@@ -1253,11 +1079,7 @@ class _WritingScreenState extends State<WritingScreen> {
                     });
                   },
 
-            icon: Icon(
-              showToolbar
-                  ? Icons.fullscreen
-                  : Icons.fullscreen_exit,
-            ),
+            icon: Icon(showToolbar ? Icons.fullscreen : Icons.fullscreen_exit),
           ),
 
           IconButton(
@@ -1271,34 +1093,24 @@ class _WritingScreenState extends State<WritingScreen> {
                     });
                   },
 
-            icon: const Icon(
-              Icons.view_sidebar_outlined,
-            ),
+            icon: const Icon(Icons.view_sidebar_outlined),
           ),
 
           IconButton(
             tooltip: 'Add page',
             onPressed: addPage,
-            icon: const Icon(
-              Icons.note_add_outlined,
-            ),
+            icon: const Icon(Icons.note_add_outlined),
           ),
 
           IconButton(
             tooltip: 'Save notebook',
 
-            onPressed: isDrawing || isSaving
-                ? null
-                : savePage,
+            onPressed: isDrawing || isSaving ? null : savePage,
 
             icon: Icon(
-              saveFailed
-                  ? Icons.error_outline
-                  : Icons.save_outlined,
+              saveFailed ? Icons.error_outline : Icons.save_outlined,
 
-              color: saveFailed
-                  ? Colors.red
-                  : AppColors.burgundy,
+              color: saveFailed ? Colors.red : AppColors.burgundy,
             ),
           ),
 
@@ -1315,9 +1127,7 @@ class _WritingScreenState extends State<WritingScreen> {
               children: [
                 if (showPages) buildPageSidebar(),
 
-                Expanded(
-                  child: buildCanvas(),
-                ),
+                Expanded(child: buildCanvas()),
               ],
             ),
           ),
@@ -1329,4 +1139,4 @@ class _WritingScreenState extends State<WritingScreen> {
       ),
     );
   }
-} 
+}
