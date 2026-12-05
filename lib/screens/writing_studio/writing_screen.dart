@@ -8,6 +8,8 @@ import '../../core/constants/app_colors.dart';
 import '../../models/notebook.dart';
 import '../../models/notebook_page.dart';
 import '../../models/ink_stroke.dart';
+import '../../models/pen_settings.dart';
+import '../../widgets/pen_settings_panel.dart';
 import '../../widgets/paper_painter.dart';
 import '../../widgets/ink_painter.dart';
 
@@ -30,11 +32,90 @@ class _WritingScreenState extends State<WritingScreen> {
 
   int currentPageIndex = 0;
 
-  InkTool selectedTool = InkTool.pen;
+  InkTool selectedTool = InkTool.ballpoint;
 
-  Color selectedColor = AppColors.chocolate;
+  InkTool lastWritingTool = InkTool.ballpoint;
 
-  double penWidth = 3;
+  final Map<InkTool, PenSettings> penSettings = PenSettings.defaults();
+
+  PenSettings get currentPen => penSettings[selectedTool]!;
+
+  Color get selectedColor => currentPen.color;
+
+  set selectedColor(Color color) {
+    currentPen.color = color;
+  }
+
+  double get penWidth => currentPen.width;
+
+  set penWidth(double value) {
+    currentPen.width = value;
+  }
+
+  double get maxPenWidth => selectedTool == InkTool.highlighter
+      ? 40.0
+      : selectedTool == InkTool.eraser
+      ? 30.0
+      : 15.0;
+
+  void selectTool(InkTool tool) {
+    selectedTool = tool == InkTool.pen ? InkTool.ballpoint : tool;
+
+    if (selectedTool != InkTool.eraser &&
+        selectedTool != InkTool.highlighter &&
+        selectedTool != InkTool.pencil) {
+      lastWritingTool = selectedTool;
+    }
+
+    navigationMode = false;
+  }
+
+  Future<void> openPenSettings() async {
+    if (isDrawing) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: PenSettingsPanel(
+            settings: penSettings,
+            selectedTool: selectedTool,
+            onChanged: (settings) {
+              if (!mounted) return;
+
+              setState(() {
+                penSettings[settings.tool] = settings.copy();
+
+                selectTool(settings.tool);
+              });
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  double readPressure(PointerEvent event) {
+    if (!currentPen.pressureEnabled) {
+      return 0.5;
+    }
+
+    final isStylus =
+        event.kind == PointerDeviceKind.stylus ||
+        event.kind == PointerDeviceKind.invertedStylus;
+
+    if (!isStylus) return 0.5;
+
+    final range = event.pressureMax - event.pressureMin;
+
+    if (range <= 0) return 0.5;
+
+    return ((event.pressure - event.pressureMin) / range)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
 
   bool stylusOnly = true;
   bool showPages = false;
@@ -144,14 +225,7 @@ class _WritingScreenState extends State<WritingScreen> {
   // UNDO AND REDO HISTORY
 
   List<InkStroke> copyStrokes() {
-    return currentPage.strokes.map((stroke) {
-      return InkStroke(
-        points: List<Offset>.from(stroke.points),
-        color: stroke.color,
-        width: stroke.width,
-        tool: stroke.tool,
-      );
-    }).toList();
+    return currentPage.strokes.map((stroke) => stroke.copy()).toList();
   }
 
   void recordHistory() {
@@ -354,7 +428,9 @@ class _WritingScreenState extends State<WritingScreen> {
       currentStroke = InkStroke(
         points: [event.localPosition],
         color: selectedColor,
-        width: activeTool == InkTool.highlighter ? penWidth * 5 : penWidth,
+        width: penWidth,
+        opacity: currentPen.opacity,
+        pressures: [readPressure(event)],
         tool: activeTool!,
       );
 
@@ -369,7 +445,10 @@ class _WritingScreenState extends State<WritingScreen> {
       if (activeTool == InkTool.eraser) {
         eraseAt(event.localPosition);
       } else {
-        currentStroke?.points.add(event.localPosition);
+        currentStroke?.addPoint(
+          event.localPosition,
+          pressure: readPressure(event),
+        );
       }
     });
   }
@@ -411,7 +490,7 @@ class _WritingScreenState extends State<WritingScreen> {
 
   void eraseAt(Offset position) {
     currentPage.strokes.removeWhere((stroke) {
-      final radius = 12 + stroke.width / 2;
+      final radius = penWidth + stroke.width / 2;
 
       if (stroke.points.length == 1) {
         return (stroke.points.first - position).distance <= radius;
@@ -537,8 +616,7 @@ class _WritingScreenState extends State<WritingScreen> {
             ? null
             : () {
                 setState(() {
-                  selectedTool = tool;
-                  navigationMode = false;
+                  selectTool(tool);
                 });
               },
         icon: Icon(
@@ -557,12 +635,12 @@ class _WritingScreenState extends State<WritingScreen> {
         if (isDrawing) return;
 
         setState(() {
+          if (selectedTool == InkTool.eraser) {
+            selectTool(lastWritingTool);
+          }
+
           selectedColor = color;
           navigationMode = false;
-
-          if (selectedTool == InkTool.eraser) {
-            selectedTool = InkTool.pen;
-          }
         });
       },
       child: Container(
@@ -615,7 +693,17 @@ class _WritingScreenState extends State<WritingScreen> {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              toolButton(InkTool.pen, Icons.edit_outlined, 'Pen'),
+              toolButton(
+                lastWritingTool,
+                Icons.edit_outlined,
+                penSettings[lastWritingTool]!.name,
+              ),
+
+              IconButton(
+                tooltip: 'Pen settings',
+                onPressed: isDrawing ? null : openPenSettings,
+                icon: const Icon(Icons.tune, color: AppColors.burgundy),
+              ),
 
               toolButton(InkTool.pencil, Icons.create_outlined, 'Pencil'),
 
@@ -712,14 +800,15 @@ class _WritingScreenState extends State<WritingScreen> {
             children: [
               const SizedBox(width: 10),
 
-              const Text('Thickness'),
+              Text(
+                selectedTool == InkTool.eraser ? 'Eraser size' : 'Thickness',
+              ),
 
               Expanded(
                 child: Slider(
-                  value: penWidth,
-                  min: 1,
-                  max: 12,
-                  divisions: 11,
+                  value: penWidth.clamp(0.5, maxPenWidth).toDouble(),
+                  min: 0.5,
+                  max: maxPenWidth,
                   activeColor: AppColors.burgundy,
                   onChanged: isDrawing
                       ? null
@@ -731,7 +820,7 @@ class _WritingScreenState extends State<WritingScreen> {
                 ),
               ),
 
-              Text('${penWidth.toInt()}'),
+              Text(penWidth.toStringAsFixed(1)),
 
               const SizedBox(width: 12),
             ],
@@ -1020,7 +1109,8 @@ class _WritingScreenState extends State<WritingScreen> {
           const Spacer(),
 
           Text(
-            '${currentPage.paperType.name} paper',
+            '${currentPage.paperType.name} paper'
+            ' • ${currentPen.name}',
             style: const TextStyle(fontSize: 12, color: AppColors.mutedText),
           ),
 

@@ -1,3 +1,5 @@
+import 'services/color_storage.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import 'services/notebook_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ColorStorage.instance.initialize();
 
   await NotebookStorage.initialize();
 

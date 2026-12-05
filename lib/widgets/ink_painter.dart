@@ -151,13 +151,70 @@ class InkPainter extends CustomPainter {
   // FOUNTAIN PEN
 
   void drawFountain(Canvas canvas, InkStroke stroke) {
-    drawVariableStroke(
-      canvas,
-      stroke,
-      minimumWidth: 0.45,
-      maximumWidth: 1.65,
-      useNibAngle: true,
-    );
+    final points = stroke.points;
+
+    if (points.isEmpty) return;
+
+    final paint = createPaint(stroke)..style = PaintingStyle.fill;
+
+    const nibAngle = math.pi / 4;
+
+    final nibDirection = Offset(math.cos(nibAngle), math.sin(nibAngle));
+
+    if (points.length == 1) {
+      canvas.save();
+
+      canvas.translate(points.first.dx, points.first.dy);
+
+      canvas.rotate(nibAngle);
+
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: stroke.width * 2,
+          height: stroke.width * 0.35,
+        ),
+        paint,
+      );
+
+      canvas.restore();
+      return;
+    }
+
+    final left = <Offset>[];
+    final right = <Offset>[];
+
+    for (int i = 0; i < points.length; i++) {
+      final pressure = stroke.pressureAt(i);
+
+      final progress = i / (points.length - 1);
+
+      final taper = math.min(
+        1.0,
+        math.min(progress * 12 + 0.25, (1 - progress) * 10 + 0.2),
+      );
+
+      final width = stroke.width * (0.65 + pressure * 2.2) * taper;
+
+      final nibOffset = nibDirection * (width / 2);
+
+      left.add(points[i] + nibOffset);
+      right.add(points[i] - nibOffset);
+    }
+
+    final outline = Path()..moveTo(left.first.dx, left.first.dy);
+
+    for (int i = 1; i < left.length; i++) {
+      outline.lineTo(left[i].dx, left[i].dy);
+    }
+
+    for (int i = right.length - 1; i >= 0; i--) {
+      outline.lineTo(right[i].dx, right[i].dy);
+    }
+
+    outline.close();
+
+    canvas.drawPath(outline, paint);
   }
 
   // BRUSH PEN
