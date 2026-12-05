@@ -225,7 +225,7 @@ class _WritingScreenState extends State<WritingScreen> {
   // UNDO AND REDO HISTORY
 
   List<InkStroke> copyStrokes() {
-    return currentPage.strokes.map((stroke) => stroke.copy()).toList();
+    return List<InkStroke>.from(currentPage.strokes);
   }
 
   void recordHistory() {
@@ -1217,7 +1217,7 @@ class _WritingScreenState extends State<WritingScreen> {
               children: [
                 if (showPages) buildPageSidebar(),
 
-                Expanded(child: buildCanvas()),
+                Expanded(child: RepaintBoundary(child: buildCanvas())),
               ],
             ),
           ),

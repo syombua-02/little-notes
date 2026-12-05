@@ -7,7 +7,8 @@ import '../models/ink_stroke.dart';
 class InkPainter extends CustomPainter {
   final List<InkStroke> strokes;
 
-  InkPainter({required this.strokes});
+  InkPainter({required this.strokes, Listenable? repaint})
+    : super(repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {
