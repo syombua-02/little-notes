@@ -1,3 +1,6 @@
+import '../../widgets/color_studio.dart';
+import '../../services/color_manager.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -627,6 +630,62 @@ class _WritingScreenState extends State<WritingScreen> {
     );
   }
 
+  Future<void> openColorStudio() async {
+    if (isDrawing) return;
+
+    final tool = lastWritingTool;
+
+    final settings = penSettings[tool]!.copy();
+
+    final color = await showDialog<Color>(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(16),
+          child: ColorStudio(penSettings: settings),
+        );
+      },
+    );
+
+    if (!mounted || color == null || isDrawing) return;
+
+    setState(() {
+      selectedTool = tool;
+      selectedColor = color;
+      navigationMode = false;
+    });
+  }
+
+  Widget colorStudioButton() {
+    return Tooltip(
+      message: 'Open Color Studio',
+      child: InkWell(
+        onTap: isDrawing ? null : openColorStudio,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.burgundy, width: 1.5),
+            gradient: const SweepGradient(
+              colors: [
+                Color(0xFFD991AA),
+                Color(0xFFF5D76E),
+                Color(0xFF53836A),
+                Color(0xFF477C9B),
+                Color(0xFF8059A8),
+                Color(0xFFD991AA),
+              ],
+            ),
+          ),
+          child: const Icon(Icons.add, size: 20, color: Colors.white),
+        ),
+      ),
+    );
+  }
+
   Widget colorButton(Color color) {
     final selected = selectedColor == color;
 
@@ -640,6 +699,7 @@ class _WritingScreenState extends State<WritingScreen> {
           }
 
           selectedColor = color;
+          ColorManager.instance.addRecentColor(color);
           navigationMode = false;
         });
       },
@@ -793,7 +853,7 @@ class _WritingScreenState extends State<WritingScreen> {
             spacing: 10,
             runSpacing: 8,
             alignment: WrapAlignment.center,
-            children: inkColors.map(colorButton).toList(),
+            children: [...inkColors.map(colorButton), colorStudioButton()],
           ),
 
           Row(
